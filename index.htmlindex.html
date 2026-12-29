@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZEMI - נגן מוזיקה</title>
+<meta name="theme-color" content="#10101c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>ZEMI</h1>
+<p>המוזיקה שלך, בדרך שלך</p>
+<h2>ספריית המוזיקה שלי</h2>
+<input id="musicFiles" type="file" accept="audio/*" multiple>
+<ul id="songList"></ul>
+<p id="songTitle">לא נבחר שיר</p>
+<audio id="audioPlayer" controls></audio>
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+window.addEventListener("load", () => {
+navigator.serviceWorker.register("./sw.js");
+});
+}
+</script>
+</body>
+</html>
