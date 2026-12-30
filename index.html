@@ -121,8 +121,10 @@ border-radius: 12px;
 <div id="results"></div>
   
 <h2>ספריית המוזיקה שלי</h2>
-  <input type="file" id="musicFiles" accept="audio/*" multiple>
-  <div id="musicLibrary"></div>
+<input type="file" id="musicFiles" accept="audio/*" multiple>
+<div id="musicLibrary"></div>
+  <h2>השירים האהובים עליי ⭐</h2>
+<div id="favoritesList"></div>
   <audio id="localPlayer" controls
    style="width:100%;margin-top:15px;"></audio> 
   <script>
@@ -136,6 +138,7 @@ const musicLibrary =
   document.getElementById("localPlayer");
     
 let savedMusic = [];
+    let favorites = [];
     
   musicFiles.addEventListener("change", function()
                               {
@@ -147,8 +150,21 @@ let savedMusic = [];
  savedMusic.forEach(function(file, index) {
 
 const song = document.createElement("button");
+   const favoriteButton = document.createElement("button");
+favoriteButton.textContent = "⭐ הוסף למועדפים";
+
+   favoriteButton.onclick = function(event) {
+event.stopPropagation();
+
+   favorites.push(file.name);  
 
   Song.textContent = file.name;
+
+     document.getElementById(
+       "favoritesList").textContent
+       =
+favorites.join(" | ");
+                                              ;{
 
    Song.style.display = "block";
 
