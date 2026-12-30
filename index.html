@@ -1,29 +1,259 @@
-
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZEMI - נגן מוזיקה</title>
-<meta name="theme-color" content="#10101c">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<h1>ZEMI</h1>
-<p>המוזיקה שלך, בדרך שלך</p>
-<h2>ספריית המוזיקה שלי</h2>
-<input id="musicFiles" type="file" accept="audio/*" multiple>
-<ul id="songList"></ul>
-<p id="songTitle">לא נבחר שיר</p>
-<audio id="audioPlayer" controls></audio>
-<script src="app.js"></script>
-<script>
-if ("serviceWorker" in navigator) {
-window.addEventListener("load", () => {
-navigator.serviceWorker.register("./sw.js");
-});
+<title>ZEMI Music</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+margin: 0;
+background: #101010;
+color: white;
+font-family: Arial, sans-serif;
 }
+
+header {
+padding: 25px;
+background: #181818;
+}
+
+.logo {
+color: #1ed760;
+font-size: 36px;
+font-weight: bold;
+}
+
+main {
+max-width: 800px;
+margin: auto;
+padding: 20px;
+}
+
+.search {
+display: flex;
+gap: 8px;
+}
+
+input {
+flex: 1;
+min-width: 0;
+padding: 14px;
+background: #222;
+color: white;
+border: 1px solid #444;
+border-radius: 10px;
+font-size: 16px;
+}
+
+button {
+padding: 14px;
+background: #1ed760;
+border: none;
+border-radius: 10px;
+font-weight: bold;
+}
+
+#status {
+color: #aaa;
+margin: 20px 0;
+}
+
+.song {
+display: flex;
+align-items: center;
+gap: 12px;
+background: #222;
+padding: 12px;
+margin-top: 10px;
+border-radius: 10px;
+cursor: pointer;
+}
+
+.song img {
+width: 85px;
+height: 65px;
+object-fit: cover;
+}
+
+.song-info {
+flex: 1;
+}
+
+.artist {
+color: #aaa;
+font-size: 13px;
+margin-top: 5px;
+}
+
+#player {
+width: 100%;
+aspect-ratio: 16 / 9;
+}
+
+.player-box {
+margin-top: 25px;
+padding: 15px;
+background: #222;
+border-radius: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">ZEMI</div>
+<p>המוזיקה שלך, במקום אחד</p>
+</header>
+
+<main>
+<h2>מה בא לך לשמוע?</h2>
+
+<div class="search">
+<input id="query" placeholder="חפש שיר או אמן">
+<button onclick="searchSongs()">חיפוש</button>
+</div>
+
+<div id="status">חפש שיר כדי להתחיל 🎵</div>
+<div id="results"></div>
+
+<div class="player-box">
+<h3 id="nowPlaying">הנגן שלך</h3>
+<div id="player"></div>
+</div>
+</main>
+
+<script>
+const API_KEY = "PASTE_YOUR_YOUTUBE_API_KEY_HERE";
+
+let player = null;
+let apiReady = false;
+
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = function() {
+apiReady = true;
+};
+
+async function searchSongs() {
+const query = document.getElementById("query").value.trim();
+const status = document.getElementById("status");
+const results = document.getElementById("results");
+
+if (!query) {
+status.textContent = "כתוב שם של שיר או אמן";
+return;
+}
+
+if (API_KEY === "PASTE_YOUR_YOUTUBE_API_KEY_HERE") {
+status.textContent = "צריך להוסיף מפתח YouTube API";
+return;
+}
+
+status.textContent = "מחפש שירים...";
+results.innerHTML = "";
+
+try {
+const url = new URL("https://www.googleapis.com/youtube/v3/search");
+
+url.search = new URLSearchParams({
+part: "snippet",
+type: "video",
+videoCategoryId: "10",
+maxResults: "15",
+q: query,
+key: API_KEY
+});
+
+const response = await fetch(url);
+
+if (!response.ok) {
+throw new Error("Search error");
+}
+
+const data = await response.json();
+
+if (!data.items || data.items.length === 0) {
+status.textContent = "לא נמצאו שירים";
+return;
+}
+
+status.textContent = "תוצאות החיפוש";
+
+data.items.forEach(item => {
+const id = item.id.videoId;
+const song = item.snippet;
+
+const card = document.createElement("div");
+card.className = "song";
+
+const img = document.createElement("img");
+img.src = song.thumbnails.medium.url;
+
+const info = document.createElement("div");
+info.className = "song-info";
+
+const title = document.createElement("div");
+title.textContent = song.title;
+
+const artist = document.createElement("div");
+artist.className = "artist";
+artist.textContent = song.channelTitle;
+
+info.append(title, artist);
+card.append(img, info);
+
+card.onclick = function() {
+playSong(id, song.title);
+};
+
+results.appendChild(card);
+});
+
+} catch (error) {
+status.textContent = "שגיאה בחיפוש. בדוק את מפתח ה-API";
+}
+}
+
+function playSong(id, title) {
+document.getElementById("nowPlaying").textContent =
+"מתנגן עכשיו: " + title;
+
+if (!apiReady) {
+document.getElementById("status").textContent =
+"הנגן עדיין נטען";
+return;
+}
+
+if (!player) {
+player = new YT.Player("player", {
+width: "100%",
+height: "100%",
+videoId: id,
+playerVars: {
+playsinline: 1,
+controls: 1
+}
+});
+} else {
+player.loadVideoById(id);
+}
+}
+
+document.getElementById("query").addEventListener(
+"keydown",
+function(event) {
+if (event.key === "Enter") {
+searchSongs();
+}
+}
+);
 </script>
+
 </body>
 </html>
