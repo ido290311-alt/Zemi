@@ -261,6 +261,8 @@ songs: []
                                             ;({
 
      input.value = "";
+localStorage.setItem("zemiPlaylists",
+JSON.stringify(playlists))                                              
 showPlaylists();
                                               {
 
@@ -294,6 +296,8 @@ favoriteButton.textContent = "⭐ הוסף למועדפים";
 event.stopPropagation();
 
    favorites.push(file.name);  
+   localStorage.setItem("zemiFavorites",
+   JSON.stringify(favorites));
 
   Song.textContent = file.name;
 
@@ -322,7 +326,7 @@ musicLibrary.appendChild(song);
                                             ;({
                                               
                                             ;({
-
+showPlaylists();
 </script>
                                               
 <div class="player-box">
