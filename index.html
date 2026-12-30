@@ -119,7 +119,59 @@ border-radius: 12px;
 
 <div id="status">חפש שיר כדי להתחיל 🎵</div>
 <div id="results"></div>
+  
+<h2>ספריית המוזיקה שלי</h2>
+  <input type="file" id="musicFiles" accept="audio/*" multiple>
+  <div id="musicLibrary"></div>
+  <audio id="localPlayer" controls
+   style="width:100%;margin-top:15px;"></audio> 
+  <script>
+    const musicFiles =
+      document.getElementById("musicFiles");
+    
+  const musicLibrary =
+   document.getElementById("musicLibrary");
+    
+const musicLibrary =
+  document.getElementById("localPlayer");
+    
+let savedMusic = [];
+    
+  musicFiles.addEventListener("change", function()
+                              {
 
+  savedMusic = Array.from(musicFiles.files);  
+
+  musicLibrary.innerHTML = "";
+
+ savedMusic.forEach(function(file, index) {
+
+const song = document.createElement("button");
+
+  Song.textContent = file.name;
+
+   Song.style.display = "block";
+
+   Song.style.width = "100%";
+
+   song.style.marginTop = "10px";
+
+   Song.onclick = function() {
+
+const musicURL = URL.createObjectURL(file);
+
+     localPlayer.src = musicURL;
+
+     localPlayer.play();
+                                            ;{
+                                              
+musicLibrary.appendChild(song);
+                                            ;({
+                                              
+                                            ;({
+
+</script>
+                                              
 <div class="player-box">
 <h3 id="nowPlaying">הנגן שלך</h3>
 <div id="player"></div>
