@@ -123,6 +123,16 @@ border-radius: 12px;
 <h2>ספריית המוזיקה שלי</h2>
 <input type="file" id="musicFiles" accept="audio/*" multiple>
 <div id="musicLibrary"></div>
+ <h2>הפלייליסטים שלי 🎧</h2>
+
+<input id="playlistName" placeholder="שם
+  הפלייליסט">
+
+ <button onclick="createPlaylist()">צור פלייליסט</
+  button>
+
+  <div id="playlists"></div>
+  
   <h2>השירים האהובים עליי ⭐</h2>
 <div id="favoritesList"></div>
   <audio id="localPlayer" controls
@@ -139,7 +149,40 @@ const musicLibrary =
     
 let savedMusic = [];
     let favorites = [];
-    
+    let playlists = [];
+
+    function createPlaylist() {
+const input =
+  document.getElementById("playlistName");
+const name = input.value.trim();
+
+      if (!name) {
+alert("כתוב שם לפלייליסט");
+return;
+                                            {  
+
+playlists.push({
+name: name,
+songs: []   
+                                            ;({
+
+     input.value = "";
+showPlaylists();
+                                              {
+
+   function showPlaylists() {
+const area = document.getElementById("playlists");
+area.innerHTML = "";
+
+     playlists.forEach(function(playlist) {
+const item = document.createElement("div");
+item.textContent =
+playlist.name + " – " +
+playlist.songs.length + " שירים";
+
+   area.appendChild(item);
+                                            ;({
+                                              {                                    
   musicFiles.addEventListener("change", function()
                               {
 
