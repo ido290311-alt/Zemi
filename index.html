@@ -158,7 +158,31 @@ border-radius: 15px;
 padding: 20px;
 margin-top: 30px;
                                    {  
-      
+  #bottomPlayer {
+position: fixed;
+bottom: 0;
+left: 0;
+width: 100%;
+background: #181818;
+border-top: 1px solid #333;
+padding: 12px;
+display: flex;
+align-items: center;
+justify-content: space-around;
+z-index: 1000;
+                                   {
+
+  #bottomPlayer button {
+border-radius: 50%;
+padding: 10px 14px;
+                                    {
+
+    #playerSong {
+color: white;
+max-width: 40%;
+overflow: hidden;
+text-overflow: ellipsis;
+                                   {
 </style>
 </head>
 
@@ -169,6 +193,14 @@ margin-top: 30px;
 <p>המוזיקה שלך, במקום אחד</p>
 </header>
 
+  
+<div id="bottomPlayer">
+<span id="playerSong">לא מתנגן שיר</span>
+<button onclick="previousSong()">⏮</button>
+<button onclick="toggleMusic()">▶️ / ⏸</button>
+<button onclick="nextSong()">⏭</button>
+</div
+  
 <main>
 <h2>מה בא לך לשמוע?</h2>
 
@@ -208,7 +240,9 @@ const musicLibrary =
   document.getElementById("localPlayer");
     
 let savedMusic = [];
-    let favorites = [];
+    let favorites = JSON.parse(localSt
+    orage.getItem("zemiFavorites")
+    || "[]");
     let playlists = [];
 
     function createPlaylist() {
@@ -297,6 +331,45 @@ musicLibrary.appendChild(song);
 </div>
 </main>
 
+let currentSongIndex = 0;
+let isPlaying = false;
+
+ function playLibrarySong(index) {
+if (!savedMusic.length) return;
+
+  currentSongIndex =
+(index + savedMusic.length) % savedMusic.length;
+
+  const file = savedMusic[currentSongIndex];
+
+  localPlayer.src = URL.createObjectURL(file);
+localPlayer.play();
+
+  document.getElementById("playerSong").textContent 
+  =
+file.name;
+                                                         {
+
+  function toggleMusic() {
+if (!localPlayer.src) {
+playLibrarySong(currentSongIndex);
+return;
+                                                         {
+
+  if (localPlayer.paused) {
+localPlayer.play();
+} else {
+localPlayer.pause();
+                                                         {
+                                                         {
+
+  function nextSong() {
+playLibrarySong(currentSongIndex + 1);
+                                                         {
+
+  function previousSong() {
+playLibrarySong(currentSongIndex - 1);
+                                                         {
 <script>
 const API_KEY = "PASTE_YOUR_YOUTUBE_API_KEY_HERE";
 
